@@ -1,3 +1,17 @@
+> ## Fork de Río360 — Umami sin login
+>
+> Rama `rio360`, basada en **v3.5.1** de [umami-software/umami](https://github.com/umami-software/umami) (licencia MIT).
+>
+> **Qué cambia** (solo si se define `SIN_LOGIN=1`; sin esa variable se comporta igual que el original):
+> - `src/lib/auth.ts`: toda petición al panel o a la API que no traiga sesión ni share token queda autenticada como el usuario `SIN_LOGIN_USUARIO` (o, si no se define, el primer admin). No pide cambiar la contraseña por defecto.
+> - `src/app/login/page.tsx`: `/login` redirige al panel.
+>
+> El script de seguimiento (`/script.js`), el envío de eventos (`/api/send`), `/api/heartbeat` y los enlaces compartidos funcionan igual.
+>
+> **Importante:** sin login, cualquiera que llegue al panel entra como admin. Úsese solo detrás de un control de acceso (en Río360, Cloudflare Access), dejando públicos únicamente `/script.js` y `/api/send`.
+>
+> Se construye con el `Dockerfile` original. Para actualizar: traer el nuevo tag de upstream y rebasar estos dos cambios.
+
 <p align="center">
   <img src="https://content.umami.is/website/images/umami-logo.png" alt="Umami Logo" width="100">
 </p>

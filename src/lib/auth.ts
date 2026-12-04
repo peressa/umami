@@ -29,6 +29,34 @@ import { getUser } from '@/queries/prisma/user';
 
 const log = debug('umami:auth');
 
+// Río360 — sin login (ver README). Con SIN_LOGIN=1, toda petición sin sesión ni
+// share token queda autenticada como SIN_LOGIN_USUARIO, o como el primer admin.
+// El acceso lo controla Cloudflare Access delante de Umami.
+let fixedUserId: string | null = null;
+
+async function getFixedUser() {
+  if (!process.env.SIN_LOGIN) {
+    return null;
+  }
+
+  if (!fixedUserId) {
+    const username = process.env.SIN_LOGIN_USUARIO;
+    const found = username
+      ? await prisma.client.user.findFirst({
+          where: { username: username.toLowerCase(), deletedAt: null },
+          select: { id: true },
+        })
+      : await prisma.client.user.findFirst({
+          where: { role: ROLES.admin, deletedAt: null },
+          orderBy: { createdAt: 'asc' },
+          select: { id: true },
+        });
+    fixedUserId = found?.id ?? null;
+  }
+
+  return fixedUserId ? getUser(fixedUserId, { includePassword: true }) : null;
+}
+
 export function getBearerToken(request: Request) {
   const auth = request.headers.get('authorization');
 
@@ -128,6 +156,13 @@ export async function checkAuth(request: Request) {
     }
   }
 
+  let isFixedUser = false;
+
+  if (!user?.id && !shareToken) {
+    user = await getFixedUser();
+    isFixedUser = !!user?.id;
+  }
+
   // A session issued while 2FA was required but not set up stays restricted until enrollment
   // completes; after that the same token becomes a full session.
   let twoFactorSetupPending = false;
@@ -158,7 +193,7 @@ export async function checkAuth(request: Request) {
     }
   }
 
-  const passwordChangeRequired = hasDefaultPassword(user);
+  const passwordChangeRequired = !isFixedUser && hasDefaultPassword(user);
 
   if (user) {
     delete user.password;
