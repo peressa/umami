@@ -4,7 +4,7 @@
 >
 > **Qué cambia** (solo si se define `SIN_LOGIN=1`; sin esa variable se comporta igual que el original):
 > - `src/lib/auth.ts`: toda petición al panel o a la API que no traiga sesión ni share token queda autenticada como el usuario `SIN_LOGIN_USUARIO` (o, si no se define, el primer admin). No pide cambiar la contraseña por defecto.
-> - `src/app/login/page.tsx`: `/login` redirige al panel.
+> - `src/app/login/page.tsx`: `/login` redirige al panel (`/websites`).
 >
 > El script de seguimiento (`/script.js`), el envío de eventos (`/api/send`), `/api/heartbeat` y los enlaces compartidos funcionan igual.
 >
